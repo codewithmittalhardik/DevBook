@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import PermissionDenied
 from django.db.models import Avg, Count
@@ -154,17 +155,27 @@ def project_delete(request, pk):
 
 @login_required
 def profile_edit(request):
-    """Allows users to update their username, bio, and LinkedIn profile."""
+    """Allows users to update their username, bio, LinkedIn profile, and local password."""
     profile, created = Profile.objects.get_or_create(user=request.user)
+    has_usable_password = request.user.has_usable_password()
+    social_accounts = request.user.socialaccount_set.all()
     
     if request.method == 'POST':
         form = ProfileForm(request.POST, user=request.user)
         if form.is_valid():
+            password_changed = bool(form.cleaned_data.get('new_password'))
             form.save()
+            if password_changed:
+                update_session_auth_hash(request, request.user)
             return redirect('dashboard')
     else:
         form = ProfileForm(user=request.user)
-    return render(request, 'projects/profile_form.html', {'form': form})
+    return render(request, 'projects/profile_form.html', {
+        'form': form,
+        'has_usable_password': has_usable_password,
+        'social_accounts': social_accounts,
+    })
+
 
 
 @login_required
@@ -237,3 +248,11 @@ def project_reviews(request, pk):
                 "created_at": review.created_at.strftime("%b %d, %Y")
             }
         })
+
+
+def health_check(request):
+    """Health check endpoint for platform monitoring and uptime verification."""
+    return JsonResponse({
+        "status": "healthy",
+        "service": "DevBook"
+    }, status=200)

@@ -3,23 +3,84 @@
 {% block content %}
 <div class="form-container">
     <h2 style="margin-top: 0; margin-bottom: 0.5rem; color: var(--text-primary);">Edit Developer Profile</h2>
-    <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">Update your showcase options. Provide a bio and your professional LinkedIn details.</p>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.95rem;">Update your showcase options, bio, LinkedIn details, and password preferences.</p>
     
+    {% if not has_usable_password %}
+    <div style="background: rgba(99, 102, 241, 0.12); border: 1px solid var(--primary); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: var(--text-primary); font-size: 0.9rem; line-height: 1.5;">
+        <strong>🔑 Social Auth Account:</strong> You logged in via 
+        {% for sa in social_accounts %}
+            <span style="text-transform: capitalize; font-weight: 600; color: var(--primary);">{{ sa.provider }}</span>{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            Social Auth
+        {% endfor %}.
+        You currently don't have a local password set. Set a password below to log in directly with your username and password on the login page.
+    </div>
+    {% endif %}
+
     <form method="post" novalidate>
         {% csrf_token %}
         
-        {% for field in form %}
-            <div style="margin-bottom: 1.5rem;">
-                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}
-                    <small style="color: var(--text-secondary); display: block; margin-top: -0.75rem; margin-bottom: 1.25rem; font-size: 0.8rem;">{{ field.help_text }}</small>
+        <h4 style="margin-top: 0; margin-bottom: 1rem; color: var(--primary); font-size: 1.05rem;">Basic Information</h4>
+
+        <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">Username</label>
+            {{ form.username }}
+            {% if form.username.help_text %}
+                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem; font-size: 0.8rem;">{{ form.username.help_text }}</small>
+            {% endif %}
+            {% if form.username.errors %}
+                <span style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">{{ form.username.errors.0 }}</span>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">Bio</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}
+                <span style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">{{ form.bio.errors.0 }}</span>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">LinkedIn URL</label>
+            {{ form.linkedin_url }}
+            {% if form.linkedin_url.errors %}
+                <span style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">{{ form.linkedin_url.errors.0 }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Password Section -->
+        <div style="border-top: 1px solid var(--border); padding-top: 1.25rem; margin-top: 1.5rem;">
+            <h4 style="margin-top: 0; margin-bottom: 0.5rem; color: var(--primary); font-size: 1.05rem;">
+                {% if not has_usable_password %}Set Password for Username/Password Login{% else %}Change Password (Optional){% endif %}
+            </h4>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.85rem;">
+                {% if not has_usable_password %}
+                Set a password below so you can sign in with your username and password in addition to social auth.
+                {% else %}
+                Leave these password fields blank if you do not wish to change your current password.
                 {% endif %}
-                {% if field.errors %}
-                    <span style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: -0.75rem; margin-bottom: 1.25rem;">{{ field.errors.0 }}</span>
+            </p>
+
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">New Password</label>
+                {{ form.new_password }}
+                {% if form.new_password.help_text %}
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem; font-size: 0.8rem;">{{ form.new_password.help_text }}</small>
+                {% endif %}
+                {% if form.new_password.errors %}
+                    <span style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">{{ form.new_password.errors.0 }}</span>
                 {% endif %}
             </div>
-        {% endfor %}
+
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">Confirm New Password</label>
+                {{ form.confirm_password }}
+                {% if form.confirm_password.errors %}
+                    <span style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">{{ form.confirm_password.errors.0 }}</span>
+                {% endif %}
+            </div>
+        </div>
         
         <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
             <button type="submit" class="btn btn-primary" style="flex: 1; min-width: 140px;">Update Profile</button>

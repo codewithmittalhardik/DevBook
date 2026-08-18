@@ -1,0 +1,22 @@
+name: Render Keep Alive Ping
+
+on:
+  schedule:
+    # Runs every 10 minutes to prevent Render free instance from sleeping (15 min inactivity timeout)
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping DevBook Render Health Route
+        run: |
+          echo "Pinging DevBook Render service..."
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://devbook-yex2.onrender.com/health/)
+          echo "HTTP Response Code: $RESPONSE"
+          if [ "$RESPONSE" -eq 200 ]; then
+            echo "Render service is awake and healthy!"
+          else
+            echo "Warning: Received HTTP $RESPONSE"
+          fi

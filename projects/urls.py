@@ -25,4 +25,7 @@ urlpatterns = [
     path('project/<int:pk>/edit/', views.project_update, name='project_update'),
     path('project/<int:pk>/delete/', views.project_delete, name='project_delete'),
     path('project/<int:pk>/reviews/', views.project_reviews, name='project_reviews'),
+    
+    # System Health Check
+    path('health/', views.health_check, name='health_check'),
 ]

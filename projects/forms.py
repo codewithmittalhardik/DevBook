@@ -76,6 +76,15 @@ class ProfileForm(forms.Form):
         required=False,
         widget=forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://linkedin.com/in/username'}),
     )
+    new_password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Set new password'}),
+        help_text='Set a password if you want to log in using username and password.'
+    )
+    confirm_password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Confirm new password'}),
+    )
 
     def __init__(self, *args, user=None, **kwargs):
         self.user = user
@@ -84,6 +93,8 @@ class ProfileForm(forms.Form):
             self.fields['username'].initial = self.user.username
             self.fields['bio'].initial = getattr(self.user.profile, 'bio', '')
             self.fields['linkedin_url'].initial = getattr(self.user.profile, 'linkedin_url', '')
+            if not self.user.has_usable_password():
+                self.fields['new_password'].help_text = 'You logged in via social auth. Set a password here so you can also log in using your username and password.'
 
     def clean_username(self):
         username = self.cleaned_data.get('username')
@@ -93,10 +104,32 @@ class ProfileForm(forms.Form):
             raise forms.ValidationError('This username is already taken.')
         return username
 
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get('new_password')
+        confirm_password = cleaned_data.get('confirm_password')
+
+        if new_password or confirm_password:
+            if not new_password:
+                self.add_error('new_password', 'Please enter a password.')
+            elif not confirm_password:
+                self.add_error('confirm_password', 'Please confirm your password.')
+            elif new_password != confirm_password:
+                self.add_error('confirm_password', 'Passwords do not match.')
+            elif len(new_password) < 6:
+                self.add_error('new_password', 'Password must be at least 6 characters long.')
+        return cleaned_data
+
     def save(self, commit=True):
         self.user.username = self.cleaned_data['username']
-        if commit:
-            self.user.save(update_fields=['username'])
+        new_password = self.cleaned_data.get('new_password')
+        if new_password:
+            self.user.set_password(new_password)
+            if commit:
+                self.user.save()
+        else:
+            if commit:
+                self.user.save(update_fields=['username'])
 
         profile, _ = Profile.objects.get_or_create(user=self.user)
         profile.bio = self.cleaned_data.get('bio', '')
@@ -104,6 +137,7 @@ class ProfileForm(forms.Form):
         if commit:
             profile.save()
         return profile
+
 
 
 # 3. PROJECT SUBMISSION FORM (CRUD)
