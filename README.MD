@@ -37,7 +37,7 @@ The system leverages a relational model structured cleanly across three intercon
 ## 🚀 Installation & Local Deployment
 
 ### 1. Prerequisites
-Ensure you have Python 3.x installed and a local MySQL/Postgresql server instance running.
+Ensure Python 3.x is installed and a reachable PostgreSQL database is configured using `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGHOST`, and `PGPORT`.
 
 ### 2. Clone the Repository
 ```bash
