@@ -107,16 +107,23 @@ WSGI_APPLICATION = 'devbook_project.wsgi.application'
 
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('PGDATABASE', 'neondb'),
-        'USER': os.environ.get('PGUSER', 'neondb_owner'),
-        'PASSWORD': os.environ.get('PGPASSWORD', ''),
-        'HOST': os.environ.get('PGHOST', 'localhost'),
-        'PORT': os.environ.get('PGPORT', '5432'),
+database_url = os.environ.get('DATABASE_URL')
+
+if database_url:
+    # Keep provider-specific connection options such as Neon SSL settings
+    # from the URL instead of dropping them when reading PG* variables.
+    DATABASES = {'default': dj_database_url.parse(database_url)}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('PGDATABASE', 'neondb'),
+            'USER': os.environ.get('PGUSER', 'neondb_owner'),
+            'PASSWORD': os.environ.get('PGPASSWORD', ''),
+            'HOST': os.environ.get('PGHOST', 'localhost'),
+            'PORT': os.environ.get('PGPORT', '5432'),
+        }
     }
-}
 
 
 # Password validation
