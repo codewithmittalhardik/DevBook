@@ -41,5 +41,5 @@ Ensure Python 3.x is installed and a reachable PostgreSQL database is configured
 
 ### 2. Clone the Repository
 ```bash
-git clone [https://github.com/codewithmittalhardik/portfolio.git](https://github.com/codewithmittalhardik/portfolio.git)
-cd portfolio
+git clone https://github.com/codewithmittalhardik/DevBook.git
+cd DevBook
